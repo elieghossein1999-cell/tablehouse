@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter both email and password.");
+      return;
+    }
+
+    setSuccess("Form validated. Ready to connect to backend API.");
+  };
+
+  return (
+    <div className="container py-5">
+      <div className="row justify-content-center">
+        <div className="col-md-6 col-lg-5">
+          <div className="card border-0 shadow-sm">
+            <div className="card-body p-4 p-md-5">
+              <h2 className="fw-bold text-center mb-2">Welcome Back</h2>
+              <p className="text-muted text-center mb-4">
+                Sign in to manage your TableHouse reservations
+              </p>
+
+              {error && <div className="alert alert-danger">{error}</div>}
+              {success && <div className="alert alert-success">{success}</div>}
+
+              <form onSubmit={handleLogin}>
+                <div className="mb-3">
+                  <label
+                    htmlFor="loginEmail"
+                    className="form-label fw-semibold"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="loginEmail"
+                    type="email"
+                    className="form-control"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="mb-4">
+                  <label
+                    htmlFor="loginPassword"
+                    className="form-label fw-semibold"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="loginPassword"
+                    type="password"
+                    className="form-control"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-dark w-100 py-2 fw-semibold"
+                >
+                  Login
+                </button>
+              </form>
+
+              <p className="text-center text-muted small mt-4 mb-0">
+                Don&apos;t have an account?{" "}
+                <Link
+                  to="/register"
+                  className="fw-semibold text-decoration-none"
+                >
+                  Create one here
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Login;
