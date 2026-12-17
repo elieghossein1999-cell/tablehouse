@@ -1,23 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+
+  const navigate = useNavigate();
 
   const handleLogin = (e) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
-
-    if (!email.trim() || !password.trim()) {
-      setError("Please enter both email and password.");
-      return;
-    }
-
-    setSuccess("Form validated. Ready to connect to backend API.");
+    navigate("/");
   };
 
   return (
@@ -30,9 +22,6 @@ function Login() {
               <p className="text-muted text-center mb-4">
                 Sign in to manage your TableHouse reservations
               </p>
-
-              {error && <div className="alert alert-danger">{error}</div>}
-              {success && <div className="alert alert-success">{success}</div>}
 
               <form onSubmit={handleLogin}>
                 <div className="mb-3">
