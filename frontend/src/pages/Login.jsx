@@ -1,15 +1,28 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    navigate("/");
+    setError("");
+
+    try {
+      const res = await axios.post("http://localhost:5000/api/auth/login", {
+        email,
+        password,
+      });
+      localStorage.setItem("token", res.data.token);
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.message || "Invalid email or password.");
+    }
   };
 
   return (
@@ -22,6 +35,8 @@ function Login() {
               <p className="text-muted text-center mb-4">
                 Sign in to manage your TableHouse reservations
               </p>
+
+              {error && <div className="alert alert-danger">{error}</div>}
 
               <form onSubmit={handleLogin}>
                 <div className="mb-3">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 function Register() {
   const [name, setName] = useState("");
@@ -10,14 +11,9 @@ function Register() {
 
   const navigate = useNavigate();
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
-      setError("All fields are required.");
-      return;
-    }
 
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
@@ -29,7 +25,16 @@ function Register() {
       return;
     }
 
-    navigate("/login");
+    try {
+      await axios.post("http://localhost:5000/api/auth/register", {
+        name,
+        email,
+        password,
+      });
+      navigate("/login");
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed.");
+    }
   };
 
   return (

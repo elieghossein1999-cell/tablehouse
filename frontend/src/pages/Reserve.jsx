@@ -1,13 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
-const tablesList = [
-  { id: 1, table_number: "T1", capacity: 2 },
-  { id: 2, table_number: "T2", capacity: 4 },
-  { id: 3, table_number: "T3", capacity: 4 },
-  { id: 4, table_number: "T4", capacity: 6 },
-  { id: 5, table_number: "T5", capacity: 8 },
-];
+import axios from "axios";
 
 const timeSlots = ["12:00", "14:00", "18:00", "20:00"];
 
@@ -16,16 +9,63 @@ function Reserve() {
   const [timeSlot, setTimeSlot] = useState("18:00");
   const [guests, setGuests] = useState(2);
   const [tableId, setTableId] = useState("");
+  const [tables, setTables] = useState([]);
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
-  const availableTables = tablesList.filter(
-    (table) => table.capacity >= Number(guests),
-  );
+  useEffect(() => {
+    if (!date) {
+      setTables([]);
+      setTableId("");
+      return;
+    }
 
-  const handleReserve = (e) => {
+    const fetchAvailableTables = async () => {
+      setError("");
+      try {
+        const res = await axios.get(
+          `http://localhost:5000/api/tables?date=${date}&time_slot=${timeSlot}&guests=${guests}`,
+        );
+        setTables(res.data);
+        setTableId("");
+      } catch (err) {
+        setError("Could not load available tables.");
+      }
+    };
+
+    fetchAvailableTables();
+  }, [date, timeSlot, guests]);
+
+  const handleReserve = async (e) => {
     e.preventDefault();
-    navigate("/reservations");
+    setError("");
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setError("Please login first to reserve a table.");
+      return;
+    }
+
+    try {
+      await axios.post(
+        "http://localhost:5000/api/reservations",
+        {
+          table_id: Number(tableId),
+          date,
+          time_slot: timeSlot,
+          guests: Number(guests),
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      navigate("/reservations");
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Could not complete reservation.",
+      );
+    }
   };
 
   return (
@@ -38,6 +78,8 @@ function Reserve() {
               <p className="text-muted text-center mb-4">
                 Choose your date, time slot, party size, and table
               </p>
+
+              {error && <div className="alert alert-danger">{error}</div>}
 
               <form onSubmit={handleReserve}>
                 <div className="mb-3">
@@ -92,10 +134,7 @@ function Reserve() {
                     max="8"
                     className="form-control"
                     value={guests}
-                    onChange={(e) => {
-                      setGuests(e.target.value);
-                      setTableId("");
-                    }}
+                    onChange={(e) => setGuests(e.target.value)}
                     required
                   />
                 </div>
@@ -112,10 +151,17 @@ function Reserve() {
                     className="form-select"
                     value={tableId}
                     onChange={(e) => setTableId(e.target.value)}
+                    disabled={!date || tables.length === 0}
                     required
                   >
-                    <option value="">Select a table</option>
-                    {availableTables.map((table) => (
+                    <option value="">
+                      {!date
+                        ? "Select a date first"
+                        : tables.length === 0
+                          ? "No tables available for this slot"
+                          : "Select a table"}
+                    </option>
+                    {tables.map((table) => (
                       <option key={table.id} value={table.id}>
                         Table {table.table_number} (Up to {table.capacity}{" "}
                         guests)
@@ -127,6 +173,7 @@ function Reserve() {
                 <button
                   type="submit"
                   className="btn btn-warning w-100 py-2 fw-semibold"
+                  disabled={!tableId}
                 >
                   Confirm Reservation
                 </button>

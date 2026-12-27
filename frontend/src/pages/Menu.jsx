@@ -1,66 +1,33 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import DishCard from "../components/DishCard";
 
-const menuItems = [
-  {
-    id: 1,
-    name: "Bruschetta Trio",
-    category: "Starters",
-    price: 9.5,
-    dietary_label: "Vegetarian",
-    description: "Toasted sourdough topped with tomato, basil, and olive oil.",
-  },
-  {
-    id: 2,
-    name: "Lentil & Lemon Soup",
-    category: "Starters",
-    price: 7.5,
-    dietary_label: "Vegan",
-    description: "Warm red lentil soup seasoned with cumin and fresh lemon.",
-  },
-  {
-    id: 3,
-    name: "Grilled Mediterranean Sea Bass",
-    category: "Main Course",
-    price: 22.5,
-    dietary_label: "Gluten-Free",
-    description:
-      "Fresh sea bass grilled with lemon, herbs, and roasted vegetables.",
-  },
-  {
-    id: 4,
-    name: "Truffle Mushroom Risotto",
-    category: "Main Course",
-    price: 17.9,
-    dietary_label: "Vegetarian",
-    description:
-      "Creamy arborio rice with wild mushrooms, parmesan, and truffle oil.",
-  },
-  {
-    id: 5,
-    name: "Warm Pistachio Baklava",
-    category: "Dessert",
-    price: 8.5,
-    dietary_label: "Vegetarian",
-    description: "Crisp layered pastry filled with roasted pistachios.",
-  },
-  {
-    id: 6,
-    name: "Fresh Mint Lemonade",
-    category: "Drinks",
-    price: 4.5,
-    dietary_label: "Vegan",
-    description: "Chilled homemade lemonade with fresh mint leaves.",
-  },
-];
-
 function Menu() {
+  const [dishes, setDishes] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filteredDishes =
-    selectedCategory === "All"
-      ? menuItems
-      : menuItems.filter((dish) => dish.category === selectedCategory);
+  useEffect(() => {
+    const fetchMenu = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const url =
+          selectedCategory === "All"
+            ? "http://localhost:5000/api/menu"
+            : `http://localhost:5000/api/menu?category=${selectedCategory}`;
+        const res = await axios.get(url);
+        setDishes(res.data);
+      } catch (err) {
+        setError("Could not load menu items.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMenu();
+  }, [selectedCategory]);
 
   return (
     <div className="container py-5">
@@ -83,13 +50,23 @@ function Menu() {
         </select>
       </div>
 
-      <div className="row g-4">
-        {filteredDishes.map((dish) => (
-          <div className="col-md-4" key={dish.id}>
-            <DishCard dish={dish} />
-          </div>
-        ))}
-      </div>
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {loading ? (
+        <p className="text-muted">Loading menu...</p>
+      ) : dishes.length === 0 ? (
+        <div className="alert alert-light border text-center py-4">
+          No dishes found in this category.
+        </div>
+      ) : (
+        <div className="row g-4">
+          {dishes.map((dish) => (
+            <div className="col-md-4" key={dish.id}>
+              <DishCard dish={dish} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

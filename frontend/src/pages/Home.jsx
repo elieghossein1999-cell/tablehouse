@@ -1,37 +1,18 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
 import DishCard from "../components/DishCard";
 
-const featuredDishes = [
-  {
-    id: 1,
-    name: "Grilled Mediterranean Sea Bass",
-    category: "Main Course",
-    price: 22.5,
-    dietary_label: "Gluten-Free",
-    description:
-      "Fresh sea bass grilled with lemon, herbs, and roasted seasonal vegetables.",
-  },
-  {
-    id: 2,
-    name: "Truffle Mushroom Risotto",
-    category: "Main Course",
-    price: 17.9,
-    dietary_label: "Vegetarian",
-    description:
-      "Creamy arborio rice finished with wild mushrooms, parmesan, and truffle oil.",
-  },
-  {
-    id: 3,
-    name: "Warm Pistachio Baklava",
-    category: "Dessert",
-    price: 8.5,
-    dietary_label: "Vegetarian",
-    description:
-      "Crisp layered pastry filled with roasted pistachios and light orange blossom syrup.",
-  },
-];
-
 function Home() {
+  const [featuredDishes, setFeaturedDishes] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:5000/api/menu")
+      .then((res) => setFeaturedDishes(res.data.slice(0, 3)))
+      .catch(() => setFeaturedDishes([]));
+  }, []);
+
   return (
     <div>
       <section className="bg-dark text-white py-5">
@@ -40,13 +21,15 @@ function Home() {
             Fresh Ingredients • Fixed Dining Slots
           </span>
           <h1 className="display-4 fw-bold mb-3">Welcome to TableHouse</h1>
-          <p
-            className="lead text-light opacity-75 mx-auto mb-4"
-            style={{ maxWidth: "640px" }}
-          >
-            Enjoy modern Mediterranean dining in the heart of Duisburg. Browse
-            our seasonal menu and reserve your table online in seconds.
-          </p>
+          <div className="row justify-content-center">
+            <div className="col-lg-8">
+              <p className="lead text-light opacity-75 mb-4">
+                Enjoy modern Mediterranean dining in the heart of Duisburg.
+                Browse our seasonal menu and reserve your table online in
+                seconds.
+              </p>
+            </div>
+          </div>
           <div className="d-flex justify-content-center gap-3 flex-wrap">
             <Link
               to="/reserve"
