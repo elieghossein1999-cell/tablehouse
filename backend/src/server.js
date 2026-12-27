@@ -9,9 +9,21 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const ALLOWED_SLOTS = ["12:00", "14:00", "18:00", "20:00"];
 
 app.use(cors());
 app.use(express.json());
+
+function isPastSlot(dateStr, timeSlot) {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (dateStr < today) return true;
+  if (dateStr === today && timeSlot) {
+    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    return timeSlot <= currentTime;
+  }
+  return false;
+}
 
 function verifyToken(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -138,6 +150,10 @@ app.get("/api/tables", async (req, res) => {
     const { date, time_slot, guests } = req.query;
 
     if (date && time_slot) {
+      if (isPastSlot(date, time_slot)) {
+        return res.status(200).json([]);
+      }
+
       const partySize = Number(guests) || 1;
       const result = await pool.query(
         `SELECT * FROM tables
@@ -185,6 +201,16 @@ app.post("/api/reservations", verifyToken, async (req, res) => {
       return res
         .status(400)
         .json({ message: "All reservation fields are required" });
+    }
+
+    if (!ALLOWED_SLOTS.includes(time_slot)) {
+      return res.status(400).json({ message: "Invalid dining time slot" });
+    }
+
+    if (isPastSlot(date, time_slot)) {
+      return res
+        .status(400)
+        .json({ message: "Cannot reserve a table for a past date or time" });
     }
 
     const tableResult = await pool.query("SELECT * FROM tables WHERE id = $1", [

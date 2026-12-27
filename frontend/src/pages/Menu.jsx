@@ -13,11 +13,10 @@ function Menu() {
       setLoading(true);
       setError("");
       try {
-        const url =
-          selectedCategory === "All"
-            ? "http://localhost:5000/api/menu"
-            : `http://localhost:5000/api/menu?category=${selectedCategory}`;
-        const res = await axios.get(url);
+        const res = await axios.get("http://localhost:5000/api/menu", {
+          params:
+            selectedCategory === "All" ? {} : { category: selectedCategory },
+        });
         setDishes(res.data);
       } catch (err) {
         setError("Could not load menu items.");

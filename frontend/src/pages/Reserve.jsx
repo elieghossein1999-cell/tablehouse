@@ -1,11 +1,17 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const timeSlots = ["12:00", "14:00", "18:00", "20:00"];
 
+function getTodayDate() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 function Reserve() {
-  const [date, setDate] = useState("");
+  const today = getTodayDate();
+  const [date, setDate] = useState(today);
   const [timeSlot, setTimeSlot] = useState("18:00");
   const [guests, setGuests] = useState(2);
   const [tableId, setTableId] = useState("");
@@ -13,9 +19,10 @@ function Reserve() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
-    if (!date) {
+    if (!date || date < today) {
       setTables([]);
       setTableId("");
       return;
@@ -24,9 +31,9 @@ function Reserve() {
     const fetchAvailableTables = async () => {
       setError("");
       try {
-        const res = await axios.get(
-          `http://localhost:5000/api/tables?date=${date}&time_slot=${timeSlot}&guests=${guests}`,
-        );
+        const res = await axios.get("http://localhost:5000/api/tables", {
+          params: { date, time_slot: timeSlot, guests },
+        });
         setTables(res.data);
         setTableId("");
       } catch (err) {
@@ -35,15 +42,19 @@ function Reserve() {
     };
 
     fetchAvailableTables();
-  }, [date, timeSlot, guests]);
+  }, [date, timeSlot, guests, today]);
 
   const handleReserve = async (e) => {
     e.preventDefault();
     setError("");
 
-    const token = localStorage.getItem("token");
     if (!token) {
       setError("Please login first to reserve a table.");
+      return;
+    }
+
+    if (date < today) {
+      setError("Cannot reserve a table in the past.");
       return;
     }
 
@@ -79,6 +90,16 @@ function Reserve() {
                 Choose your date, time slot, party size, and table
               </p>
 
+              {!token && (
+                <div className="alert alert-warning">
+                  Please{" "}
+                  <Link to="/login" className="alert-link">
+                    login
+                  </Link>{" "}
+                  before confirming a reservation.
+                </div>
+              )}
+
               {error && <div className="alert alert-danger">{error}</div>}
 
               <form onSubmit={handleReserve}>
@@ -93,6 +114,7 @@ function Reserve() {
                     id="reserveDate"
                     type="date"
                     className="form-control"
+                    min={today}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
@@ -158,7 +180,7 @@ function Reserve() {
                       {!date
                         ? "Select a date first"
                         : tables.length === 0
-                          ? "No tables available for this slot"
+                          ? "No tables available for this date/time"
                           : "Select a table"}
                     </option>
                     {tables.map((table) => (
@@ -173,7 +195,7 @@ function Reserve() {
                 <button
                   type="submit"
                   className="btn btn-warning w-100 py-2 fw-semibold"
-                  disabled={!tableId}
+                  disabled={!tableId || !token}
                 >
                   Confirm Reservation
                 </button>
