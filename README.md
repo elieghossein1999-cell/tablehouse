@@ -1,4 +1,4 @@
-# TableHouse – Restaurant Menu & Table Reservation System
+# TableHouse - Restaurant Menu & Table Reservation System
 
 Full-stack web application built with React, Node.js (Express), PostgreSQL, Bootstrap, Vitest, and Docker.
 
@@ -12,9 +12,29 @@ Full-stack web application built with React, Node.js (Express), PostgreSQL, Boot
 
 1. **PostgreSQL:** Create a database named `tablehouse`, create tables (`users`, `menu_items`, `tables`, `reservations`), and insert seed data for `menu_items` and `tables`.
 2. **Backend:**
-   ```bash
-   cd backend
-   cp .env.example .env   # Fill in your PostgreSQL password and JWT_SECRET
-   npm install
-   npm run dev
-   ```
+   - `cd backend`
+   - Copy `.env.example` to `.env` and fill in your PostgreSQL password and `JWT_SECRET`
+   - `npm install`
+   - `npm run dev`
+3. **Frontend:**
+   - `cd frontend`
+   - `npm install`
+   - `npm run dev`
+   - Open `http://localhost:5173` in your browser.
+
+## Unit Tests
+
+- Run `npm test` inside the `frontend` folder.
+
+## Run with Docker
+
+- Run `docker compose up --build` from the root `tablehouse` folder.
+
+## Demo Test Account
+
+- **Email:** `elie@test.com`
+- **Password:** `password123`
+
+## AI Assistance Declaration (<= 30%)
+
+AI assistance was used for Bootstrap layout structuring, debugging validation edge cases, and drafting initial test/Docker configuration templates. All application logic, SQL queries, API routes, and integrations were reviewed, tested, and verified independently.
